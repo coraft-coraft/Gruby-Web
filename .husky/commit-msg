@@ -1,0 +1,37 @@
+#!/bin/sh
+MSG=$(cat "$1")
+
+# 형식 검사: [type] message
+if ! echo "$MSG" | grep -qE '^\[.+\] .+'; then
+  echo "❌ 커밋 메시지 형식 오류"
+  echo "   올바른 형식: [type] 메시지해요"
+  echo "   현재 메시지: $MSG"
+  exit 1
+fi
+
+# 가운데점(·) 금지
+if echo "$MSG" | grep -q '·'; then
+  echo "❌ 가운데점(·) 사용 불가"
+  exit 1
+fi
+
+# ━ 금지
+if echo "$MSG" | grep -qE '[━─—―]'; then
+  echo "❌ 선 문자(━ 등) 사용 불가"
+  exit 1
+fi
+
+# 해요체 검사: 요 또는 다로 끝나야 함
+BODY=$(echo "$MSG" | sed 's/^\[.\{1,\}\] //')
+if ! node -e "
+  const body = process.argv[1];
+  const last = body.trim().slice(-1);
+  process.exit((last === '요' || last === '다') ? 0 : 1);
+" "$BODY" 2>/dev/null; then
+  echo "❌ 해요체로 작성해야 해요"
+  echo "   예: [feat] 로그인 기능을 추가해요"
+  echo "   예: [fix] 버튼 클릭 오류를 수정했어요"
+  exit 1
+fi
+
+exit 0
