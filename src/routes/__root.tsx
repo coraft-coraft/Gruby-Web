@@ -1,6 +1,6 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router'
 import * as stylex from '@stylexjs/stylex'
-import { BottomTabBar } from '@/widgets/bottom-tab-bar/ui'
+import { BottomTabBar } from '@/widgets/bottomTabBar/ui/BottomTabBar'
 
 export const Route = createRootRoute({
   component: Root,
