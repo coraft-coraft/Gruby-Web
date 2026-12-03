@@ -6,6 +6,7 @@ import { fontWeight } from '@/shared/tokens/typography.stylex'
 export function BottomTabBar() {
   const { pathname } = useLocation()
   const isHome = pathname === '/'
+  const isPractice = pathname === '/practice'
   const isMe = pathname === '/me'
 
   return (
@@ -22,13 +23,13 @@ export function BottomTabBar() {
           <span {...stylex.props(s.tabLabel, isMe && s.tabLabelActive)}>나</span>
         </Link>
       </div>
-      <div {...stylex.props(s.fabWrapper)}>
+      <Link to="/practice" {...stylex.props(s.fabWrapper)}>
         <img src="/icons/fab-shadow.svg" alt="" {...stylex.props(s.fabShadow)} />
-        <button {...stylex.props(s.fab)}>
+        <div {...stylex.props(s.fab, isPractice && s.fabActive)}>
           <img src="/icons/fab-icon.svg" alt="연습하기" {...stylex.props(s.fabIcon)} />
-        </button>
-        <span {...stylex.props(s.fabLabel)}>연습하기</span>
-      </div>
+        </div>
+        <span {...stylex.props(s.fabLabel, isPractice && s.fabLabelActive)}>연습하기</span>
+      </Link>
     </nav>
   )
 }
@@ -126,11 +127,18 @@ const s = stylex.create({
     width: '18px',
     height: '18px',
   },
+  fabActive: {
+    backgroundColor: rubyColors.rubyDark,
+  },
   fabLabel: {
     marginTop: '4px',
     fontSize: '10px',
     fontWeight: fontWeight.medium,
-    color: '#E63030',
+    color: neutralColors.gray400,
     textAlign: 'center',
+  },
+  fabLabelActive: {
+    color: rubyColors.ruby,
+    fontWeight: fontWeight.semiBold,
   },
 })
