@@ -14,4 +14,9 @@ export default defineConfig({
   resolve: {
     alias: { '@': SRC },
   },
+  test: {
+    environment: 'happy-dom',
+    globals: true,
+    setupFiles: ['./src/test-setup.ts'],
+  },
 })
