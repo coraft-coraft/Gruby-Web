@@ -1,26 +1,38 @@
 import * as stylex from '@stylexjs/stylex'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { bgColors, neutralColors, rubyColors } from '@/shared/tokens/colors.stylex'
 import { fontSize, fontWeight } from '@/shared/tokens/typography.stylex'
 import { LoginModal } from './LoginModal'
 
 export function SearchAppbar() {
-  const [query, setQuery] = useState('')
+  const navigate = useNavigate({ from: '/' })
+  const { q } = useSearch({ from: '/' })
+  const [input, setInput] = useState(q)
   const [loginOpen, setLoginOpen] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      navigate({ search: { q: input } })
+    }, 350)
+    return () => clearTimeout(timer)
+  }, [input, navigate])
 
   return (
     <>
       <nav {...stylex.props(s.appbar)}>
         <div {...stylex.props(s.inner)}>
-          <img src="/icons/gruby-logo.svg" alt="Gruby" {...stylex.props(s.logo)} />
+          <a href="/" {...stylex.props(s.logo)}>
+          <img src="/icons/gruby-logo.svg" alt="Gruby" {...stylex.props(s.logoImg)} />
+        </a>
           <div {...stylex.props(s.searchWrap)}>
             <SearchIcon />
             <input
               {...stylex.props(s.input)}
               type="text"
               placeholder="아티스트, 앨범, 트랙 검색"
-              value={query}
-              onChange={e => setQuery(e.target.value)}
+              value={input}
+              onChange={e => setInput(e.target.value)}
             />
           </div>
           <button {...stylex.props(s.loginButton)} onClick={() => setLoginOpen(true)}>로그인</button>
@@ -58,9 +70,13 @@ const s = stylex.create({
     paddingInline: '24px',
   },
   logo: {
+    flexShrink: 0,
+    display: 'flex',
+    alignItems: 'center',
+  },
+  logoImg: {
     height: '21px',
     width: 'auto',
-    flexShrink: 0,
   },
   searchWrap: {
     flex: 1,

@@ -81,4 +81,30 @@ export const s = stylex.create({
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
   },
+  albumCoverImg: {
+    width: '100%',
+    aspectRatio: '1',
+    borderRadius: '8px',
+    objectFit: 'cover',
+  },
+  albumCoverFallback: {
+    width: '100%',
+    aspectRatio: '1',
+    borderRadius: '8px',
+    backgroundColor: bgColors.surfaceHigh,
+  },
+  resultCount: {
+    fontSize: fontSize.body,
+    color: neutralColors.gray400,
+  },
+  resultQuery: {
+    color: neutralColors.white,
+    fontWeight: fontWeight.semiBold,
+  },
+  message: {
+    fontSize: fontSize.body,
+    color: neutralColors.gray400,
+    textAlign: 'center',
+    paddingBlock: '48px',
+  },
 })
