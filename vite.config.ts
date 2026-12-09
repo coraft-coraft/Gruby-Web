@@ -1,7 +1,7 @@
 import { TanStackRouterVite } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import styleX from '@stylexjs/unplugin/vite'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 
 const SRC = new URL('./src', import.meta.url).pathname
 
@@ -13,6 +13,15 @@ export default defineConfig({
   ],
   resolve: {
     alias: { '@': SRC },
+  },
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        rewrite: path => path.replace(/^\/api/, ''),
+      },
+    },
   },
   test: {
     environment: 'happy-dom',
