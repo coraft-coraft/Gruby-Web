@@ -1,6 +1,6 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router'
 import * as stylex from '@stylexjs/stylex'
-import { BottomTabBar } from '@/widgets/bottomTabBar/ui/BottomTabBar'
+import { SearchAppbar } from '@/shared/ui/SearchAppbar'
 
 export const Route = createRootRoute({
   component: Root,
@@ -9,10 +9,10 @@ export const Route = createRootRoute({
 function Root() {
   return (
     <>
+      <SearchAppbar />
       <div {...stylex.props(s.content)}>
         <Outlet />
       </div>
-      <BottomTabBar />
     </>
   )
 }
