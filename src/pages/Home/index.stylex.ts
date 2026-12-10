@@ -107,4 +107,20 @@ export const s = stylex.create({
     textAlign: 'center',
     paddingBlock: '48px',
   },
+  loadMore: {
+    alignSelf: 'center',
+    height: '40px',
+    paddingInline: '24px',
+    borderRadius: '100px',
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.medium,
+    color: neutralColors.white,
+    backgroundColor: bgColors.surface,
+    border: `1px solid ${borderColors.default}`,
+    cursor: 'pointer',
+    ':disabled': {
+      opacity: 0.5,
+      cursor: 'default',
+    },
+  },
 })
