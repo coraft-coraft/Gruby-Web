@@ -1,33 +1,37 @@
 import { apiFetch } from './client'
 
-export type TrackImage = {
-  url: string
-  width: number
-  height: number
-}
-
-export type TrackArtist = {
+export type Genre = {
   id: string
   name: string
-}
-
-export type TrackAlbum = {
-  id: string
-  name: string
-  images: TrackImage[]
+  query: string
 }
 
 export type Track = {
   id: string
   name: string
-  artists: TrackArtist[]
-  album: TrackAlbum
-  preview_url: string | null
-  duration_ms: number
+  artist: string
+  albumCover: string
 }
 
-export function searchTracks(q: string): Promise<Track[]> {
-  return apiFetch(`/tracks/search?q=${encodeURIComponent(q)}`)
+export type SearchTracksResult = {
+  items: Track[]
+  total: number
+  offset: number
+  limit: number
+}
+
+export function getGenres(): Promise<Genre[]> {
+  return apiFetch('/tracks/genres')
+}
+
+export function searchTracks(q: string, offset = 0): Promise<SearchTracksResult> {
+  const params = new URLSearchParams({ q, offset: String(offset) })
+  return apiFetch(`/tracks/search?${params}`)
+}
+
+export function getGenreTracks(genre: string, offset = 0): Promise<SearchTracksResult> {
+  const params = new URLSearchParams({ genre, offset: String(offset) })
+  return apiFetch(`/tracks/search?${params}`)
 }
 
 export function digSimilarTracks(id: string): Promise<Track[]> {
