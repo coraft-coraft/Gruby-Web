@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { setToken } from '@/shared/api/client'
 
@@ -11,16 +11,15 @@ export const Route = createFileRoute('/callback')({
 
 function Callback() {
   const { token } = Route.useSearch()
-  const navigate = useNavigate()
 
   useEffect(() => {
     if (token) {
       setToken(token)
     }
-    const returnTo = sessionStorage.getItem('returnTo')
+    const returnTo = sessionStorage.getItem('returnTo') ?? '/'
     sessionStorage.removeItem('returnTo')
-    navigate({ to: returnTo ?? '/', replace: true })
-  }, [token, navigate])
+    window.location.replace(returnTo)
+  }, [token])
 
   return null
 }
