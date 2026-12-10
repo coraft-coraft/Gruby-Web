@@ -6,14 +6,14 @@ import { fontSize, fontWeight } from '@/shared/tokens/typography.stylex'
 import { LoginModal } from './LoginModal'
 
 export function SearchAppbar() {
-  const navigate = useNavigate({ from: '/' })
-  const { q } = useSearch({ from: '/' })
+  const navigate = useNavigate()
+  const { q = '' } = useSearch({ strict: false }) as { q?: string }
   const [input, setInput] = useState(q)
   const [loginOpen, setLoginOpen] = useState(false)
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      navigate({ search: { q: input } })
+      navigate({ to: '/', search: { q: input } })
     }, 350)
     return () => clearTimeout(timer)
   }, [input, navigate])
