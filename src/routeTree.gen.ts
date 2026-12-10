@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CallbackRouteImport } from './routes/callback'
+import { Route as MypageRouteImport } from './routes/mypage'
 import { Route as DigTrackIdRouteImport } from './routes/dig.$trackId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const CallbackRoute = CallbackRouteImport.update({
   path: '/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MypageRoute = MypageRouteImport.update({
+  id: '/mypage',
+  path: '/mypage',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DigTrackIdRoute = DigTrackIdRouteImport.update({
   id: '/dig/$trackId',
   path: '/dig/$trackId',
@@ -32,30 +38,34 @@ const DigTrackIdRoute = DigTrackIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/callback': typeof CallbackRoute
+  '/mypage': typeof MypageRoute
   '/dig/$trackId': typeof DigTrackIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/callback': typeof CallbackRoute
+  '/mypage': typeof MypageRoute
   '/dig/$trackId': typeof DigTrackIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/callback': typeof CallbackRoute
+  '/mypage': typeof MypageRoute
   '/dig/$trackId': typeof DigTrackIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/callback' | '/dig/$trackId'
+  fullPaths: '/' | '/callback' | '/mypage' | '/dig/$trackId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/callback' | '/dig/$trackId'
-  id: '__root__' | '/' | '/callback' | '/dig/$trackId'
+  to: '/' | '/callback' | '/mypage' | '/dig/$trackId'
+  id: '__root__' | '/' | '/callback' | '/mypage' | '/dig/$trackId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CallbackRoute: typeof CallbackRoute
+  MypageRoute: typeof MypageRoute
   DigTrackIdRoute: typeof DigTrackIdRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mypage': {
+      id: '/mypage'
+      path: '/mypage'
+      fullPath: '/mypage'
+      preLoaderRoute: typeof MypageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dig/$trackId': {
       id: '/dig/$trackId'
       path: '/dig/$trackId'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CallbackRoute: CallbackRoute,
+  MypageRoute: MypageRoute,
   DigTrackIdRoute: DigTrackIdRoute,
 }
 export const routeTree = rootRouteImport

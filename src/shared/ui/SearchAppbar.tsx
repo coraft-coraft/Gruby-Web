@@ -10,6 +10,7 @@ export function SearchAppbar() {
   const { q = '' } = useSearch({ strict: false }) as { q?: string }
   const [input, setInput] = useState(q)
   const [loginOpen, setLoginOpen] = useState(false)
+  const isLoggedIn = !!localStorage.getItem('token')
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -35,7 +36,13 @@ export function SearchAppbar() {
               onChange={e => setInput(e.target.value)}
             />
           </div>
-          <button {...stylex.props(s.loginButton)} onClick={() => setLoginOpen(true)}>로그인</button>
+          {isLoggedIn ? (
+            <button {...stylex.props(s.profileButton)} onClick={() => navigate({ to: '/mypage' })}>
+              <ProfileIcon />
+            </button>
+          ) : (
+            <button {...stylex.props(s.loginButton)} onClick={() => setLoginOpen(true)}>로그인</button>
+          )}
         </div>
       </nav>
       <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
@@ -48,6 +55,15 @@ function SearchIcon() {
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="11" cy="11" r="8" stroke="#808085" strokeWidth="2" />
       <path d="m21 21-4.35-4.35" stroke="#808085" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function ProfileIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="10" cy="7" r="3.5" stroke="#C6C6CA" strokeWidth="1.5" />
+      <path d="M3 17c0-3.314 3.134-6 7-6s7 2.686 7 6" stroke="#C6C6CA" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   )
 }
@@ -109,5 +125,19 @@ const s = stylex.create({
     color: neutralColors.white,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semiBold,
+  },
+  profileButton: {
+    flexShrink: 0,
+    width: '36px',
+    height: '36px',
+    borderRadius: '50%',
+    backgroundColor: bgColors.surface,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer',
+    ':hover': {
+      backgroundColor: bgColors.surfaceHigh,
+    },
   },
 })
