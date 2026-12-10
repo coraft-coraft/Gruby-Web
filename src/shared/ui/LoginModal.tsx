@@ -13,6 +13,7 @@ const KAKAO_LOGIN_URL = 'https://kauth.kakao.com/oauth/authorize?client_id=c6bfb
 
 export function LoginModal({ open, onClose }: LoginModalProps) {
   function handleKakaoLogin() {
+    sessionStorage.setItem('returnTo', window.location.pathname + window.location.search)
     window.location.href = KAKAO_LOGIN_URL
   }
 
