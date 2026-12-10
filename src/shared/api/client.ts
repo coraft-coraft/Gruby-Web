@@ -1,4 +1,4 @@
-const BASE_URL = '/api'
+const BASE_URL = 'https://gruby-server-production.up.railway.app'
 
 function getToken(): string | null {
   return localStorage.getItem('token')
