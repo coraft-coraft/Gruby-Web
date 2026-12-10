@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
-import { Suspense, useEffect, useRef, useState } from 'react'
-import { useQuery, useSuspenseInfiniteQuery } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
+import { useQuery, useInfiniteQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { Route } from '@/routes/index'
 import { getGenres, searchTracks, getGenreTracks, type Track } from '@/shared/api/tracks'
@@ -145,7 +145,7 @@ type ContentProps = {
 }
 
 function HomeContent({ genreId, onAddClick }: ContentProps) {
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useSuspenseInfiniteQuery({
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ['tracks', 'genre', genreId],
     queryFn: ({ pageParam }) => getGenreTracks(genreId, pageParam as number),
     getNextPageParam: lastPage => {
@@ -153,7 +153,10 @@ function HomeContent({ genreId, onAddClick }: ContentProps) {
       return next < lastPage.total ? next : undefined
     },
     initialPageParam: 0,
+    gcTime: 0,
   })
+
+  if (!data) return <SkeletonGrid />
 
   const tracks = [...new Map(data.pages.flatMap(p => p.items).map(t => [t.id, t])).values()]
 
@@ -172,7 +175,7 @@ type SearchContentProps = {
 }
 
 function SearchContent({ q, onAddClick }: SearchContentProps) {
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useSuspenseInfiniteQuery({
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ['tracks', 'search', q],
     queryFn: ({ pageParam }) => searchTracks(q, pageParam as number),
     getNextPageParam: lastPage => {
@@ -180,14 +183,13 @@ function SearchContent({ q, onAddClick }: SearchContentProps) {
       return next < lastPage.total ? next : undefined
     },
     initialPageParam: 0,
+    gcTime: 0,
   })
+
+  if (!data) return <SkeletonGrid />
 
   const tracks = [...new Map(data.pages.flatMap(p => p.items).map(t => [t.id, t])).values()]
   const total = data.pages[0]?.total ?? 0
-
-  function fetchNextSearch() {
-    fetchNextPage()
-  }
 
   return (
     <>
@@ -203,7 +205,7 @@ function SearchContent({ q, onAddClick }: SearchContentProps) {
           {hasNextPage && (
             <button
               {...stylex.props(s.loadMore)}
-              onClick={() => fetchNextSearch()}
+              onClick={() => fetchNextPage()}
               disabled={isFetchingNextPage}
             >
               {isFetchingNextPage ? '불러오는 중...' : '더보기'}
@@ -269,13 +271,9 @@ export function Home() {
         )}
 
         {isSearching ? (
-          <Suspense key={q} fallback={<SkeletonGrid />}>
-            <SearchContent q={q} onAddClick={handleAddClick} />
-          </Suspense>
+          <SearchContent key={q} q={q} onAddClick={handleAddClick} />
         ) : selectedGenreId ? (
-          <Suspense key={selectedGenreId} fallback={<SkeletonGrid />}>
-            <HomeContent genreId={selectedGenreId} onAddClick={handleAddClick} />
-          </Suspense>
+          <HomeContent key={selectedGenreId} genreId={selectedGenreId} onAddClick={handleAddClick} />
         ) : (
           <SkeletonGrid />
         )}
