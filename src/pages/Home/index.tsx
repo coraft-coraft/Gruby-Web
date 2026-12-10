@@ -145,7 +145,6 @@ type ContentProps = {
 }
 
 function HomeContent({ genreId, onAddClick }: ContentProps) {
-  const [ready, setReady] = useState(false)
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ['tracks', 'genre', genreId],
     queryFn: ({ pageParam }) => getGenreTracks(genreId, pageParam as number),
@@ -156,14 +155,9 @@ function HomeContent({ genreId, onAddClick }: ContentProps) {
     initialPageParam: 0,
   })
 
-  useEffect(() => {
-    if (data) setReady(true)
-  }, [data])
+  if (!data) return <SkeletonGrid />
 
-  if (!ready) return <SkeletonGrid />
-
-  const allItems = data?.pages.flatMap(p => p.items) ?? []
-  const tracks = [...new Map(allItems.map(t => [t.id, t])).values()]
+  const tracks = [...new Map(data.pages.flatMap(p => p.items).map(t => [t.id, t])).values()]
 
   return (
     <>
@@ -180,7 +174,6 @@ type SearchContentProps = {
 }
 
 function SearchContent({ q, onAddClick }: SearchContentProps) {
-  const [ready, setReady] = useState(false)
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ['tracks', 'search', q],
     queryFn: ({ pageParam }) => searchTracks(q, pageParam as number),
@@ -191,15 +184,10 @@ function SearchContent({ q, onAddClick }: SearchContentProps) {
     initialPageParam: 0,
   })
 
-  useEffect(() => {
-    if (data) setReady(true)
-  }, [data])
+  if (!data) return <SkeletonGrid />
 
-  if (!ready) return <SkeletonGrid />
-
-  const allItems = data?.pages.flatMap(p => p.items) ?? []
-  const tracks = [...new Map(allItems.map(t => [t.id, t])).values()]
-  const total = data?.pages[0]?.total ?? 0
+  const tracks = [...new Map(data.pages.flatMap(p => p.items).map(t => [t.id, t])).values()]
+  const total = data.pages[0]?.total ?? 0
 
   return (
     <>
@@ -229,10 +217,10 @@ function SearchContent({ q, onAddClick }: SearchContentProps) {
 
 export function Home() {
   const { q } = Route.useSearch()
-  const isSearching = q.length > 0
   const navigate = useNavigate()
 
   const [selectedGenreId, setSelectedGenreId] = useState<string | null>(null)
+  const isSearching = q.length > 0
   const [loginModalOpen, setLoginModalOpen] = useState(false)
   const [playlistModalTrackId, setPlaylistModalTrackId] = useState<string | null>(null)
 
