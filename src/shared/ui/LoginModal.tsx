@@ -9,7 +9,7 @@ type LoginModalProps = {
   onClose: () => void
 }
 
-const KAKAO_LOGIN_URL = '/api/auth/kakao'
+const KAKAO_LOGIN_URL = 'https://kauth.kakao.com/oauth/authorize?client_id=c6bfb8bbcdb6aaee5bb539c4541e18ca&redirect_uri=https://gruby-server-production.up.railway.app/auth/kakao/callback&response_type=code'
 
 export function LoginModal({ open, onClose }: LoginModalProps) {
   function handleKakaoLogin() {
