@@ -145,6 +145,7 @@ type ContentProps = {
 }
 
 function HomeContent({ genreId, onAddClick }: ContentProps) {
+  const [ready, setReady] = useState(false)
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ['tracks', 'genre', genreId],
     queryFn: ({ pageParam }) => getGenreTracks(genreId, pageParam as number),
@@ -153,12 +154,16 @@ function HomeContent({ genreId, onAddClick }: ContentProps) {
       return next < lastPage.total ? next : undefined
     },
     initialPageParam: 0,
-    gcTime: 0,
   })
 
-  if (!data) return <SkeletonGrid />
+  useEffect(() => {
+    if (data) setReady(true)
+  }, [data])
 
-  const tracks = [...new Map(data.pages.flatMap(p => p.items).map(t => [t.id, t])).values()]
+  if (!ready) return <SkeletonGrid />
+
+  const allItems = data?.pages.flatMap(p => p.items) ?? []
+  const tracks = [...new Map(allItems.map(t => [t.id, t])).values()]
 
   return (
     <>
@@ -175,6 +180,7 @@ type SearchContentProps = {
 }
 
 function SearchContent({ q, onAddClick }: SearchContentProps) {
+  const [ready, setReady] = useState(false)
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ['tracks', 'search', q],
     queryFn: ({ pageParam }) => searchTracks(q, pageParam as number),
@@ -183,13 +189,17 @@ function SearchContent({ q, onAddClick }: SearchContentProps) {
       return next < lastPage.total ? next : undefined
     },
     initialPageParam: 0,
-    gcTime: 0,
   })
 
-  if (!data) return <SkeletonGrid />
+  useEffect(() => {
+    if (data) setReady(true)
+  }, [data])
 
-  const tracks = [...new Map(data.pages.flatMap(p => p.items).map(t => [t.id, t])).values()]
-  const total = data.pages[0]?.total ?? 0
+  if (!ready) return <SkeletonGrid />
+
+  const allItems = data?.pages.flatMap(p => p.items) ?? []
+  const tracks = [...new Map(allItems.map(t => [t.id, t])).values()]
+  const total = data?.pages[0]?.total ?? 0
 
   return (
     <>
