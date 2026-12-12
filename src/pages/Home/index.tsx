@@ -149,7 +149,7 @@ function SentinelLoader({ onLoad }: { onLoad: () => void }) {
 
 type ContentProps = {
   genreId: string
-  onAddClick: (trackId: string) => void
+  onAddClick: (track: Track) => void
 }
 
 function HomeContent({ genreId, onAddClick }: ContentProps) {
@@ -178,7 +178,7 @@ function HomeContent({ genreId, onAddClick }: ContentProps) {
 
 type SearchContentProps = {
   q: string
-  onAddClick: (trackId: string) => void
+  onAddClick: (track: Track) => void
 }
 
 function SearchContent({ q, onAddClick }: SearchContentProps) {
@@ -260,7 +260,7 @@ export function Home() {
         trackArtist: playlistModalTrack?.artist ?? '',
         trackCover: playlistModalTrack?.albumCover ?? '',
         playlistName,
-      },
+      } as never,
     })
   }
 

@@ -134,7 +134,7 @@ type AddedBanner = {
 
 export function Dig({ trackId, sourceTrack }: DigProps) {
   const navigate = useNavigate()
-  const locationState = useRouterState({ select: s => s.location.state }) as AddedBanner | null
+  const locationState = useRouterState({ select: s => s.location.state }) as unknown as AddedBanner | null
 
   const [loginModalOpen, setLoginModalOpen] = useState(false)
   const [playlistModalTrack, setPlaylistModalTrack] = useState<Track | null>(null)
@@ -162,7 +162,7 @@ export function Dig({ trackId, sourceTrack }: DigProps) {
         trackArtist: playlistModalTrack?.artist ?? '',
         trackCover: playlistModalTrack?.albumCover ?? '',
         playlistName,
-      } satisfies AddedBanner,
+      } as never,
     })
   }
 
