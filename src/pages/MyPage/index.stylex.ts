@@ -7,15 +7,23 @@ export const s = stylex.create({
     maxWidth: '720px',
     marginInline: 'auto',
     paddingInline: '24px',
-    paddingBlock: '40px',
+    paddingBlock: '24px',
     display: 'flex',
     flexDirection: 'column',
     gap: '24px',
   },
-  heading: {
-    fontSize: fontSize.title,
-    fontWeight: fontWeight.bold,
-    color: neutralColors.white,
+  appbarBtn: {
+    width: '40px',
+    height: '40px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: '50%',
+    color: neutralColors.gray200,
+    cursor: 'pointer',
+    ':hover': {
+      backgroundColor: bgColors.surfaceHigh,
+    },
   },
   list: {
     display: 'flex',
@@ -29,6 +37,10 @@ export const s = stylex.create({
     padding: '16px',
     borderRadius: '12px',
     backgroundColor: bgColors.surface,
+    cursor: 'pointer',
+    ':hover': {
+      backgroundColor: bgColors.surfaceHigh,
+    },
   },
   cardName: {
     fontSize: fontSize.bodyLarge,
@@ -39,36 +51,11 @@ export const s = stylex.create({
     fontSize: fontSize.caption,
     color: neutralColors.gray400,
   },
-  skeleton: {
-    height: '56px',
-    borderRadius: '12px',
-    backgroundColor: bgColors.surfaceHigh,
-    animationName: stylex.keyframes({
-      '0%': { opacity: 0.5 },
-      '50%': { opacity: 1 },
-      '100%': { opacity: 0.5 },
-    }),
-    animationDuration: '1.4s',
-    animationIterationCount: 'infinite',
-  },
   empty: {
     fontSize: fontSize.body,
     color: neutralColors.gray400,
     textAlign: 'center',
     paddingBlock: '24px',
-  },
-  newButton: {
-    width: '100%',
-    height: '48px',
-    borderRadius: '10px',
-    border: `1px solid ${borderColors.default}`,
-    fontSize: fontSize.body,
-    fontWeight: fontWeight.medium,
-    color: neutralColors.gray200,
-    cursor: 'pointer',
-    ':hover': {
-      backgroundColor: bgColors.surfaceHigh,
-    },
   },
   inlineForm: {
     display: 'flex',

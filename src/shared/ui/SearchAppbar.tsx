@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
-import { useEffect, useState } from 'react'
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate, useSearch, useRouterState } from '@tanstack/react-router'
 import { bgColors, neutralColors, rubyColors } from '@/shared/tokens/colors.stylex'
 import { fontSize, fontWeight } from '@/shared/tokens/typography.stylex'
 import { LoginModal } from './LoginModal'
@@ -11,13 +11,22 @@ export function SearchAppbar() {
   const [input, setInput] = useState(q)
   const [loginOpen, setLoginOpen] = useState(false)
   const isLoggedIn = !!localStorage.getItem('token')
+  const pathname = useRouterState({ select: s => s.location.pathname })
+  const isMyPage = pathname.startsWith('/mypage')
+  const isMounted = useRef(false)
 
   useEffect(() => {
+    if (!isMounted.current) {
+      isMounted.current = true
+      return
+    }
     const timer = setTimeout(() => {
       navigate({ to: '/', search: { q: input } })
     }, 350)
     return () => clearTimeout(timer)
   }, [input, navigate])
+
+  if (isMyPage) return null
 
   return (
     <>
