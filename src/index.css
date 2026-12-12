@@ -46,6 +46,11 @@ body {
   color-scheme: dark;
 }
 
+@keyframes skeleton-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
 #root {
   display: flex;
   flex-direction: column;

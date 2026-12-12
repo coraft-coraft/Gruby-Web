@@ -16,7 +16,7 @@ function isLoggedIn(): boolean {
 
 type TrackGridProps = {
   tracks: Track[]
-  onAddClick: (trackId: string) => void
+  onAddClick: (track: Track) => void
 }
 
 function TrackGrid({ tracks, onAddClick }: TrackGridProps) {
@@ -55,7 +55,7 @@ function TrackGrid({ tracks, onAddClick }: TrackGridProps) {
             )}
             <button
               {...stylex.props(s.addBtn, hoveredId === track.id && s.addBtnVisible)}
-              onClick={e => { e.stopPropagation(); onAddClick(track.id) }}
+              onClick={e => { e.stopPropagation(); onAddClick(track) }}
               aria-label="플레이리스트에 추가"
             >
               <PlusIcon />
@@ -112,9 +112,17 @@ function SkeletonGrid() {
     <div {...stylex.props(s.grid)}>
       {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
         <div key={i} {...stylex.props(s.albumItem)}>
-          <div {...stylex.props(s.skeletonCover)} />
-          <div {...stylex.props(s.skeletonTitle)} />
-          <div {...stylex.props(s.skeletonArtist)} />
+          <div {...stylex.props(s.coverWrap)}>
+            <div {...stylex.props(s.skeletonCover)}>
+              <div {...stylex.props(s.skeletonShimmer)} />
+            </div>
+          </div>
+          <div {...stylex.props(s.skeletonTitle)}>
+            <div {...stylex.props(s.skeletonShimmer)} />
+          </div>
+          <div {...stylex.props(s.skeletonArtist)}>
+            <div {...stylex.props(s.skeletonShimmer)} />
+          </div>
         </div>
       ))}
     </div>
@@ -222,7 +230,7 @@ export function Home() {
   const [selectedGenreId, setSelectedGenreId] = useState<string | null>(null)
   const isSearching = q.length > 0
   const [loginModalOpen, setLoginModalOpen] = useState(false)
-  const [playlistModalTrackId, setPlaylistModalTrackId] = useState<string | null>(null)
+  const [playlistModalTrack, setPlaylistModalTrack] = useState<Track | null>(null)
 
   const { data: genres = [] } = useQuery({
     queryKey: ['tracks', 'genres'],
@@ -235,16 +243,25 @@ export function Home() {
     }
   }, [genres, selectedGenreId])
 
-  function handleAddClick(trackId: string) {
+  function handleAddClick(track: Track) {
     if (!isLoggedIn()) {
       setLoginModalOpen(true)
       return
     }
-    setPlaylistModalTrackId(trackId)
+    setPlaylistModalTrack(track)
   }
 
-  function handleAdded(trackId: string) {
-    navigate({ to: '/dig/$trackId', params: { trackId } })
+  function handleAdded(trackId: string, playlistName: string) {
+    navigate({
+      to: '/dig/$trackId',
+      params: { trackId },
+      state: {
+        trackName: playlistModalTrack?.name ?? '',
+        trackArtist: playlistModalTrack?.artist ?? '',
+        trackCover: playlistModalTrack?.albumCover ?? '',
+        playlistName,
+      },
+    })
   }
 
   return (
@@ -254,7 +271,9 @@ export function Home() {
           <div {...stylex.props(s.genreScroll)}>
             {genres.length === 0
               ? Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} {...stylex.props(s.skeletonChip)} />
+                  <div key={i} {...stylex.props(s.skeletonChip)}>
+                    <div {...stylex.props(s.skeletonShimmer)} />
+                  </div>
                 ))
               : genres.map(genre => (
                   <button
@@ -279,10 +298,10 @@ export function Home() {
 
       <LoginModal open={loginModalOpen} onClose={() => setLoginModalOpen(false)} />
       <PlaylistSelectModal
-        open={playlistModalTrackId !== null}
-        onClose={() => setPlaylistModalTrackId(null)}
-        trackId={playlistModalTrackId ?? ''}
-        onAdded={() => handleAdded(playlistModalTrackId!)}
+        open={playlistModalTrack !== null}
+        onClose={() => setPlaylistModalTrack(null)}
+        trackId={playlistModalTrack?.id ?? ''}
+        onAdded={handleAdded}
       />
     </main>
   )

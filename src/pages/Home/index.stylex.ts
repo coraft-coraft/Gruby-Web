@@ -2,10 +2,6 @@ import * as stylex from '@stylexjs/stylex'
 import { bgColors, neutralColors, borderColors, rubyColors } from '@/shared/tokens/colors.stylex'
 import { fontSize, fontWeight } from '@/shared/tokens/typography.stylex'
 
-const shimmer = stylex.keyframes({
-  '0%': { backgroundPosition: '-200% 0' },
-  '100%': { backgroundPosition: '200% 0' },
-})
 
 export const s = stylex.create({
   main: {
@@ -181,43 +177,37 @@ export const s = stylex.create({
     height: '32px',
     width: '64px',
     borderRadius: '100px',
-    background: 'linear-gradient(90deg, #242428 25%, #38383E 50%, #242428 75%)',
-    backgroundSize: '200% 100%',
-    animationName: shimmer,
-    animationDuration: '1.5s',
-    animationTimingFunction: 'linear',
-    animationIterationCount: 'infinite',
+    backgroundColor: '#2C2C30',
+    position: 'relative',
+    overflow: 'hidden',
   },
   skeletonCover: {
-    width: '100%',
-    height: '0',
-    paddingBottom: '100%',
-    borderRadius: '8px',
-    background: 'linear-gradient(90deg, #242428 25%, #38383E 50%, #242428 75%)',
-    backgroundSize: '200% 100%',
-    animationName: shimmer,
-    animationDuration: '1.5s',
-    animationTimingFunction: 'linear',
-    animationIterationCount: 'infinite',
+    position: 'absolute',
+    inset: '0',
+    backgroundColor: '#2C2C30',
+    overflow: 'hidden',
   },
   skeletonTitle: {
     height: '14px',
     width: '75%',
     borderRadius: '4px',
-    background: 'linear-gradient(90deg, #242428 25%, #38383E 50%, #242428 75%)',
-    backgroundSize: '200% 100%',
-    animationName: shimmer,
-    animationDuration: '1.5s',
-    animationTimingFunction: 'linear',
-    animationIterationCount: 'infinite',
+    backgroundColor: '#2C2C30',
+    position: 'relative',
+    overflow: 'hidden',
   },
   skeletonArtist: {
     height: '12px',
     width: '50%',
     borderRadius: '4px',
-    background: 'linear-gradient(90deg, #242428 25%, #38383E 50%, #242428 75%)',
-    backgroundSize: '200% 100%',
-    animationName: shimmer,
+    backgroundColor: '#2C2C30',
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  skeletonShimmer: {
+    position: 'absolute',
+    inset: '0',
+    backgroundImage: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.12) 50%, transparent 100%)',
+    animationName: 'skeleton-shimmer',
     animationDuration: '1.5s',
     animationTimingFunction: 'linear',
     animationIterationCount: 'infinite',
