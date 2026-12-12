@@ -80,8 +80,7 @@ export const s = stylex.create({
     },
   },
   albumItem: {
-    display: 'flex',
-    flexDirection: 'column',
+    display: 'grid',
     gap: '8px',
     textAlign: 'left',
     width: '100%',
@@ -89,17 +88,15 @@ export const s = stylex.create({
   coverWrap: {
     position: 'relative',
     width: '100%',
-    height: 0,
+    height: '0',
     paddingBottom: '100%',
     borderRadius: '8px',
     overflow: 'hidden',
     backgroundColor: bgColors.surfaceHigh,
-    flexShrink: 0,
   },
   albumCoverImg: {
     position: 'absolute',
-    top: 0,
-    left: 0,
+    inset: '0',
     width: '100%',
     height: '100%',
     objectFit: 'cover',
@@ -126,6 +123,21 @@ export const s = stylex.create({
   },
   addBtnVisible: {
     opacity: 1,
+  },
+  previewBtn: {
+    flexShrink: 0,
+    width: '32px',
+    height: '32px',
+    borderRadius: '50%',
+    backgroundColor: bgColors.surfaceHigh,
+    color: neutralColors.white,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer',
+    ':hover': {
+      backgroundColor: bgColors.surface,
+    },
   },
   trackInfo: {
     display: 'flex',
@@ -206,5 +218,35 @@ export const s = stylex.create({
     width: '100%',
     height: '1px',
     backgroundColor: borderColors.default,
+  },
+  addedBanner: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+    padding: '12px 14px',
+    borderRadius: '10px',
+    backgroundColor: bgColors.surface,
+    border: `1px solid ${borderColors.default}`,
+    marginBottom: '16px',
+  },
+  addedBannerCover: {
+    width: '36px',
+    height: '36px',
+    borderRadius: '6px',
+    objectFit: 'cover',
+    flexShrink: 0,
+  },
+  addedBannerText: {
+    fontSize: fontSize.body,
+    color: neutralColors.gray400,
+    minWidth: 0,
+  },
+  addedBannerTrack: {
+    fontWeight: fontWeight.semiBold,
+    color: neutralColors.white,
+  },
+  addedBannerPlaylist: {
+    fontWeight: fontWeight.semiBold,
+    color: rubyColors.ruby,
   },
 })

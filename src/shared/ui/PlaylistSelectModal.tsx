@@ -10,7 +10,7 @@ type PlaylistSelectModalProps = {
   open: boolean
   onClose: () => void
   trackId: string
-  onAdded: (playlistId: string) => void
+  onAdded: (trackId: string, playlistName: string) => void
 }
 
 type View = 'list' | 'create'
@@ -39,7 +39,7 @@ export function PlaylistSelectModal({ open, onClose, trackId, onAdded }: Playlis
     setError(null)
     try {
       await addTrackToPlaylist(playlistId, trackId)
-      onAdded(playlistId)
+      onAdded(trackId, playlists.find(p => p.id === playlistId)?.name ?? '')
       handleClose()
     } catch {
       setError('트랙 추가에 실패했어요')
@@ -55,7 +55,7 @@ export function PlaylistSelectModal({ open, onClose, trackId, onAdded }: Playlis
     try {
       const playlist = await createPlaylist(newName.trim())
       await addTrackToPlaylist(playlist.id, trackId)
-      onAdded(playlist.id)
+      onAdded(trackId, playlist.name)
       handleClose()
     } catch {
       setError('플레이리스트 생성에 실패했어요')
