@@ -2,7 +2,7 @@ import './index.css'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { routeTree } from './routeTree.gen'
+import { routeTree } from '../routeTree.gen'
 
 const router = createRouter({ routeTree })
 
