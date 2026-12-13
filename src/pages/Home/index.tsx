@@ -11,6 +11,16 @@ import { s } from './index.stylex'
 
 const SKELETON_COUNT = 12
 
+const TRACK_CACHE_TIME = 60 * 60 * 1000
+
+const trackCacheOptions = {
+  staleTime: TRACK_CACHE_TIME,
+  gcTime: TRACK_CACHE_TIME,
+  refetchOnMount: false,
+  refetchOnWindowFocus: false,
+  refetchOnReconnect: false,
+} as const
+
 function isLoggedIn(): boolean {
   return !!localStorage.getItem('token')
 }
@@ -150,6 +160,7 @@ type ContentProps = {
 function HomeContent({ genreId, onAddClick }: ContentProps) {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ['tracks', 'genre', genreId],
+    ...trackCacheOptions,
     queryFn: ({ pageParam }) => getGenreTracks(genreId, pageParam as number),
     getNextPageParam: lastPage => {
       const next = lastPage.offset + lastPage.limit
@@ -179,6 +190,7 @@ type SearchContentProps = {
 function SearchContent({ q, onAddClick }: SearchContentProps) {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ['tracks', 'search', q],
+    ...trackCacheOptions,
     queryFn: ({ pageParam }) => searchTracks(q, pageParam as number),
     getNextPageParam: lastPage => {
       const next = lastPage.offset + lastPage.limit
@@ -229,6 +241,7 @@ export function Home() {
 
   const { data: genres = [] } = useQuery({
     queryKey: ['tracks', 'genres'],
+    ...trackCacheOptions,
     queryFn: getGenres,
   })
 
