@@ -1,8 +1,7 @@
 import * as stylex from '@stylexjs/stylex'
-import { Modal } from './Modal'
+import { Modal } from '@/shared/ui'
 import { bgColors, neutralColors } from '@/shared/tokens/colors.stylex'
 import { fontSize, fontWeight } from '@/shared/tokens/typography.stylex'
-
 
 type LoginModalProps = {
   open: boolean

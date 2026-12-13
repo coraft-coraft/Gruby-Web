@@ -1,16 +1,17 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { PlaylistDetail } from '@/pages/PlaylistDetail'
+import { PlaylistDetailPage } from '@/pages/playlist'
+import { hasToken } from '@/shared/api'
 
 export const Route = createFileRoute('/mypage_/$playlistId')({
   beforeLoad: () => {
-    if (!localStorage.getItem('token')) {
+    if (!hasToken()) {
       throw redirect({ to: '/', search: { q: '' } })
     }
   },
-  component: PlaylistDetailPage,
+  component: PlaylistDetailRoute,
 })
 
-function PlaylistDetailPage() {
+function PlaylistDetailRoute() {
   const { playlistId } = Route.useParams()
-  return <PlaylistDetail playlistId={playlistId} />
+  return <PlaylistDetailPage playlistId={playlistId} />
 }

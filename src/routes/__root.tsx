@@ -1,6 +1,6 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router'
 import * as stylex from '@stylexjs/stylex'
-import { SearchAppbar } from '@/shared/ui/SearchAppbar'
+import { SearchAppbar } from '@/widgets/home'
 
 export const Route = createRootRoute({
   component: Root,

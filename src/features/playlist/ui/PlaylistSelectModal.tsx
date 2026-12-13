@@ -1,8 +1,8 @@
 import * as stylex from '@stylexjs/stylex'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Modal } from './Modal'
-import { getPlaylists, createPlaylist, addTrackToPlaylist } from '@/shared/api/playlists'
+import { addTrackToPlaylist, createPlaylist, playlistQueries } from '@/entities/playlist'
+import { ChevronLeftIcon, Modal } from '@/shared/ui'
 import { bgColors, neutralColors, borderColors, rubyColors } from '@/shared/tokens/colors.stylex'
 import { fontSize, fontWeight } from '@/shared/tokens/typography.stylex'
 
@@ -22,8 +22,7 @@ export function PlaylistSelectModal({ open, onClose, trackId, onAdded }: Playlis
   const [error, setError] = useState<string | null>(null)
 
   const { data: playlists = [], isLoading } = useQuery({
-    queryKey: ['playlists'],
-    queryFn: getPlaylists,
+    ...playlistQueries.list(),
     enabled: open,
   })
 
@@ -70,7 +69,7 @@ export function PlaylistSelectModal({ open, onClose, trackId, onAdded }: Playlis
         <div {...stylex.props(s.container)}>
           <div {...stylex.props(s.header)}>
             <button {...stylex.props(s.backBtn)} onClick={() => setView('list')}>
-              <BackIcon />
+              <ChevronLeftIcon />
             </button>
             <h2 {...stylex.props(s.title)}>새 플레이리스트</h2>
           </div>
@@ -129,14 +128,6 @@ export function PlaylistSelectModal({ open, onClose, trackId, onAdded }: Playlis
         </button>
       </div>
     </Modal>
-  )
-}
-
-function BackIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path d="M13 4L7 10L13 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   )
 }
 

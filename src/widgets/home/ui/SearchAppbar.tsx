@@ -3,14 +3,15 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearch, useRouterState } from '@tanstack/react-router'
 import { bgColors, neutralColors, rubyColors } from '@/shared/tokens/colors.stylex'
 import { fontSize, fontWeight } from '@/shared/tokens/typography.stylex'
-import { LoginModal } from './LoginModal'
+import { LoginModal } from '@/features/auth'
+import { hasToken } from '@/shared/api'
 
 export function SearchAppbar() {
   const navigate = useNavigate()
   const { q = '' } = useSearch({ strict: false }) as { q?: string }
   const [input, setInput] = useState(q)
   const [loginOpen, setLoginOpen] = useState(false)
-  const isLoggedIn = !!localStorage.getItem('token')
+  const isLoggedIn = hasToken()
   const pathname = useRouterState({ select: s => s.location.pathname })
   const isMyPage = pathname.startsWith('/mypage')
   const isMounted = useRef(false)

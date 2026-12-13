@@ -1,16 +1,5 @@
-import { apiFetch } from './client'
-import type { Track } from './tracks'
-
-export type Playlist = {
-  id: string
-  name: string
-  trackCount: number
-  createdAt: string
-}
-
-export type PlaylistDetail = Playlist & {
-  tracks: Track[]
-}
+import { apiFetch } from '@/shared/api'
+import type { ExportPlatform, Playlist, PlaylistDetail } from '../model/types'
 
 export function getPlaylists(): Promise<Playlist[]> {
   return apiFetch('/playlists')
@@ -46,8 +35,6 @@ export function removeTrackFromPlaylist(playlistId: string, trackId: string): Pr
     method: 'DELETE',
   })
 }
-
-export type ExportPlatform = 'spotify' | 'youtube-music' | 'apple-music'
 
 export function exportPlaylist(playlistId: string, platform: ExportPlatform): Promise<{ url?: string }> {
   return apiFetch(`/export/${platform}`, {

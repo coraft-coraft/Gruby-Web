@@ -2,15 +2,15 @@ import * as stylex from '@stylexjs/stylex'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { getPlaylist, updatePlaylist, removeTrackFromPlaylist, exportPlaylist, type Playlist, type ExportPlatform } from '@/shared/api/playlists'
-import { PageAppbar } from '@/shared/ui/PageAppbar'
+import { playlistQueries, updatePlaylist, removeTrackFromPlaylist, exportPlaylist, type ExportPlatform } from '@/entities/playlist'
+import { ChevronLeftIcon, PageAppbar } from '@/shared/ui'
 import { s } from './index.stylex'
 
-type PlaylistDetailProps = {
+type PlaylistDetailPageProps = {
   playlistId: string
 }
 
-export function PlaylistDetail({ playlistId }: PlaylistDetailProps) {
+export function PlaylistDetailPage({ playlistId }: PlaylistDetailPageProps) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -19,10 +19,9 @@ export function PlaylistDetail({ playlistId }: PlaylistDetailProps) {
   const [nameInput, setNameInput] = useState('')
 
   const { data: playlist, isLoading, isPlaceholderData } = useQuery({
-    queryKey: ['playlist', playlistId],
-    queryFn: () => getPlaylist(playlistId),
+    ...playlistQueries.detail(playlistId),
     placeholderData: () => {
-      const cached = queryClient.getQueryData<Playlist[]>(['playlists'])
+      const cached = queryClient.getQueryData(playlistQueries.list().queryKey)
       const found = cached?.find(p => p.id === playlistId)
       if (!found) return undefined
       return { ...found, tracks: [] }
@@ -34,8 +33,8 @@ export function PlaylistDetail({ playlistId }: PlaylistDetailProps) {
   const renameMutation = useMutation({
     mutationFn: (name: string) => updatePlaylist(playlistId, name),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['playlist', playlistId] })
-      queryClient.invalidateQueries({ queryKey: ['playlists'] })
+      queryClient.invalidateQueries({ queryKey: playlistQueries.detail(playlistId).queryKey })
+      queryClient.invalidateQueries({ queryKey: playlistQueries.list().queryKey })
       setEditingName(false)
     },
   })
@@ -43,8 +42,8 @@ export function PlaylistDetail({ playlistId }: PlaylistDetailProps) {
   const removeMutation = useMutation({
     mutationFn: (trackId: string) => removeTrackFromPlaylist(playlistId, trackId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['playlist', playlistId] })
-      queryClient.invalidateQueries({ queryKey: ['playlists'] })
+      queryClient.invalidateQueries({ queryKey: playlistQueries.detail(playlistId).queryKey })
+      queryClient.invalidateQueries({ queryKey: playlistQueries.list().queryKey })
     },
   })
 
@@ -220,14 +219,6 @@ function AppleMusicIcon() {
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <rect width="24" height="24" rx="6" fill="#FC3C44" />
       <path d="M16.5 7.5v7.25a2 2 0 1 1-1.5-1.94V9.5l-5 1.17v5.08a2 2 0 1 1-1.5-1.94V8.5L16.5 7.5Z" fill="white" />
-    </svg>
-  )
-}
-
-function ChevronLeftIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path d="M13 4L7 10L13 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

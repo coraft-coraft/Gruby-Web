@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect } from 'react'
-import { setToken } from '@/shared/api/client'
+import { setToken } from '@/shared/api'
 
 export const Route = createFileRoute('/callback')({
   component: Callback,

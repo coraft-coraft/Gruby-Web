@@ -2,27 +2,23 @@ import * as stylex from '@stylexjs/stylex'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { getPlaylists, createPlaylist } from '@/shared/api/playlists'
-import { PageAppbar } from '@/shared/ui/PageAppbar'
-import { Skeleton } from '@/shared/ui/Skeleton'
+import { createPlaylist, playlistQueries } from '@/entities/playlist'
+import { ChevronLeftIcon, PageAppbar, Skeleton } from '@/shared/ui'
 import { s } from './index.stylex'
 
-export function MyPage() {
+export function PlaylistListPage() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [showForm, setShowForm] = useState(false)
   const [newName, setNewName] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
 
-  const { data: playlists = [], isPending, isError, refetch } = useQuery({
-    queryKey: ['playlists'],
-    queryFn: getPlaylists,
-  })
+  const { data: playlists = [], isPending, isError, refetch } = useQuery(playlistQueries.list())
 
   const mutation = useMutation({
     mutationFn: (name: string) => createPlaylist(name),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['playlists'] })
+      queryClient.invalidateQueries({ queryKey: playlistQueries.list().queryKey })
       setNewName('')
       setShowForm(false)
       setFormError(null)
@@ -129,14 +125,6 @@ function PlaylistSkeleton() {
         </li>
       ))}
     </ul>
-  )
-}
-
-function ChevronLeftIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path d="M13 4L7 10L13 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   )
 }
 

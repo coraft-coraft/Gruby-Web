@@ -1,11 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Dig } from '@/pages/Dig'
+import { DigPage } from '@/pages/dig'
 
 export const Route = createFileRoute('/dig/$trackId')({
-  component: DigPage,
+  component: DigRoute,
 })
 
-function DigPage() {
+function DigRoute() {
   const { trackId } = Route.useParams()
-  return <Dig trackId={trackId} />
+  return <DigPage trackId={trackId} />
 }

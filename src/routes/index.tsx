@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Home } from '@/pages/Home'
+import { HomePage } from '@/pages/home'
 
 export const Route = createFileRoute('/')({
-  component: Home,
+  component: HomePage,
   validateSearch: (search: Record<string, unknown>) => ({
     q: typeof search.q === 'string' ? search.q : '',
   }),
