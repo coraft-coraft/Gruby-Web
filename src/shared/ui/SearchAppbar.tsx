@@ -88,11 +88,17 @@ const s = stylex.create({
   inner: {
     display: 'flex',
     alignItems: 'center',
-    gap: '16px',
+    gap: {
+      default: '16px',
+      '@media (max-width: 480px)': '8px',
+    },
     height: '56px',
     maxWidth: '1200px',
     marginInline: 'auto',
-    paddingInline: '24px',
+    paddingInline: {
+      default: '24px',
+      '@media (max-width: 480px)': '12px',
+    },
   },
   logo: {
     flexShrink: 0,
@@ -105,6 +111,7 @@ const s = stylex.create({
   },
   searchWrap: {
     flex: 1,
+    minWidth: 0,
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
