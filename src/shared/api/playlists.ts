@@ -46,3 +46,12 @@ export function removeTrackFromPlaylist(playlistId: string, trackId: string): Pr
     method: 'DELETE',
   })
 }
+
+export type ExportPlatform = 'spotify' | 'youtube-music' | 'apple-music'
+
+export function exportPlaylist(playlistId: string, platform: ExportPlatform): Promise<{ url?: string }> {
+  return apiFetch(`/export/${platform}`, {
+    method: 'POST',
+    body: JSON.stringify({ playlistId }),
+  })
+}

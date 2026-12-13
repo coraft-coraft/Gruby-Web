@@ -197,4 +197,65 @@ export const s = stylex.create({
     textAlign: 'center',
     paddingBlock: '24px',
   },
+  pageWithExportBar: {
+    paddingBottom: 'calc(72px + env(safe-area-inset-bottom, 0px))',
+  },
+  exportBar: {
+    position: 'fixed',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    display: 'flex',
+    borderTop: `1px solid ${borderColors.default}`,
+    backgroundColor: bgColors.bgBase,
+    paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+  },
+  exportBtn: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '4px',
+    height: '72px',
+    cursor: 'pointer',
+    position: 'relative',
+    ':hover': {
+      backgroundColor: bgColors.surfaceHigh,
+    },
+    ':disabled': {
+      cursor: 'default',
+      opacity: 0.6,
+    },
+    ':not(:last-child)': {
+      borderRight: `1px solid ${borderColors.default}`,
+    },
+  },
+  exportBtnIcon: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  exportBtnIconHidden: {
+    visibility: 'hidden',
+    position: 'absolute',
+  },
+  exportBtnLabel: {
+    fontSize: fontSize.caption,
+    fontWeight: fontWeight.medium,
+    color: neutralColors.gray200,
+  },
+  exportSpinner: {
+    width: '18px',
+    height: '18px',
+    borderRadius: '50%',
+    border: `2px solid ${neutralColors.gray600}`,
+    borderTopColor: neutralColors.gray200,
+    animationName: stylex.keyframes({
+      to: { transform: 'rotate(360deg)' },
+    }),
+    animationDuration: '0.7s',
+    animationTimingFunction: 'linear',
+    animationIterationCount: 'infinite',
+  },
 })

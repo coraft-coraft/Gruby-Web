@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { getPlaylist, updatePlaylist, removeTrackFromPlaylist, type Playlist } from '@/shared/api/playlists'
+import { getPlaylist, updatePlaylist, removeTrackFromPlaylist, exportPlaylist, type Playlist, type ExportPlatform } from '@/shared/api/playlists'
 import { PageAppbar } from '@/shared/ui/PageAppbar'
 import { s } from './index.stylex'
 
@@ -45,6 +45,13 @@ export function PlaylistDetail({ playlistId }: PlaylistDetailProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['playlist', playlistId] })
       queryClient.invalidateQueries({ queryKey: ['playlists'] })
+    },
+  })
+
+  const exportMutation = useMutation({
+    mutationFn: (platform: ExportPlatform) => exportPlaylist(playlistId, platform),
+    onSuccess: data => {
+      if (data.url) window.open(data.url, '_blank')
     },
   })
 
@@ -95,7 +102,7 @@ export function PlaylistDetail({ playlistId }: PlaylistDetailProps) {
         }
       />
 
-      <div {...stylex.props(s.page)}>
+      <div {...stylex.props(s.page, s.pageWithExportBar)}>
         {editingName && (
           <div {...stylex.props(s.nameEditRow)}>
             <input
@@ -160,7 +167,60 @@ export function PlaylistDetail({ playlistId }: PlaylistDetailProps) {
           </ul>
         )}
       </div>
+
+      <div {...stylex.props(s.exportBar)}>
+        {(
+          [
+            { platform: 'spotify' as ExportPlatform, label: 'Spotify', icon: <SpotifyIcon /> },
+            { platform: 'youtube-music' as ExportPlatform, label: 'YouTube Music', icon: <YoutubeMusicIcon /> },
+            { platform: 'apple-music' as ExportPlatform, label: 'Apple Music', icon: <AppleMusicIcon /> },
+          ] as const
+        ).map(({ platform, label, icon }) => {
+          const isLoading = exportMutation.isPending && exportMutation.variables === platform
+          return (
+            <button
+              key={platform}
+              {...stylex.props(s.exportBtn)}
+              onClick={() => exportMutation.mutate(platform)}
+              disabled={exportMutation.isPending}
+              aria-label={`${label}로 내보내기`}
+            >
+              <span {...stylex.props(s.exportBtnIcon, isLoading && s.exportBtnIconHidden)}>{icon}</span>
+              {isLoading && <span {...stylex.props(s.exportSpinner)} />}
+              <span {...stylex.props(s.exportBtnLabel)}>{label}</span>
+            </button>
+          )
+        })}
+      </div>
     </>
+  )
+}
+
+function SpotifyIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="12" fill="#1DB954" />
+      <path d="M17.09 16.47a.75.75 0 0 1-1.03.25c-2.82-1.73-6.37-2.12-10.55-1.16a.75.75 0 1 1-.33-1.46c4.57-1.04 8.49-.59 11.66 1.34.35.21.46.68.25 1.03Zm1.44-3.21a.94.94 0 0 1-1.29.31c-3.23-1.98-8.14-2.56-11.95-1.4a.94.94 0 1 1-.55-1.8c4.36-1.33 9.78-.69 13.48 1.6.44.27.58.84.31 1.29Zm.12-3.35C15.08 7.6 8.5 7.37 4.78 8.5a1.12 1.12 0 1 1-.65-2.14C8.52 5.1 15.78 5.37 19.52 7.74a1.12 1.12 0 0 1-1.07 1.97l.1-.8Z" fill="white" />
+    </svg>
+  )
+}
+
+function YoutubeMusicIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="12" fill="#FF0000" />
+      <circle cx="12" cy="12" r="4.5" fill="white" />
+      <circle cx="12" cy="12" r="2" fill="#FF0000" />
+    </svg>
+  )
+}
+
+function AppleMusicIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect width="24" height="24" rx="6" fill="#FC3C44" />
+      <path d="M16.5 7.5v7.25a2 2 0 1 1-1.5-1.94V9.5l-5 1.17v5.08a2 2 0 1 1-1.5-1.94V8.5L16.5 7.5Z" fill="white" />
+    </svg>
   )
 }
 
