@@ -113,4 +113,28 @@ export const s = stylex.create({
     fontSize: fontSize.caption,
     color: rubyColors.rubyLight,
   },
+  errorBox: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '8px',
+  },
+  skeletonCard: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '16px',
+    borderRadius: '12px',
+    backgroundColor: bgColors.surface,
+  },
+  skeletonName: {
+    height: '18px',
+    width: '40%',
+    borderRadius: '4px',
+  },
+  skeletonCount: {
+    height: '14px',
+    width: '24px',
+    borderRadius: '4px',
+  },
 })

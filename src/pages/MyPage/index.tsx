@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { getPlaylists, createPlaylist } from '@/shared/api/playlists'
 import { PageAppbar } from '@/shared/ui/PageAppbar'
+import { Skeleton } from '@/shared/ui/Skeleton'
 import { s } from './index.stylex'
 
 export function MyPage() {
@@ -13,7 +14,7 @@ export function MyPage() {
   const [newName, setNewName] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
 
-  const { data: playlists = [] } = useQuery({
+  const { data: playlists = [], isPending, isError, refetch } = useQuery({
     queryKey: ['playlists'],
     queryFn: getPlaylists,
   })
@@ -59,11 +60,20 @@ export function MyPage() {
       />
 
       <div {...stylex.props(s.page)}>
-        {playlists.length === 0 && (
+        {isPending && <PlaylistSkeleton />}
+
+        {isError && (
+          <div {...stylex.props(s.errorBox)}>
+            <p {...stylex.props(s.empty)}>플레이리스트를 불러오지 못했어요</p>
+            <button {...stylex.props(s.cancelBtn)} onClick={() => refetch()}>다시 시도</button>
+          </div>
+        )}
+
+        {!isPending && !isError && playlists.length === 0 && (
           <p {...stylex.props(s.empty)}>아직 플레이리스트가 없어요</p>
         )}
 
-        {playlists.length > 0 && (
+        {!isPending && !isError && playlists.length > 0 && (
           <ul {...stylex.props(s.list)}>
             {playlists.map(playlist => (
               <li
@@ -104,6 +114,21 @@ export function MyPage() {
         )}
       </div>
     </>
+  )
+}
+
+const SKELETON_COUNT = 4
+
+function PlaylistSkeleton() {
+  return (
+    <ul {...stylex.props(s.list)} aria-busy="true" aria-label="플레이리스트 불러오는 중">
+      {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
+        <li key={i} {...stylex.props(s.skeletonCard)}>
+          <Skeleton style={s.skeletonName} />
+          <Skeleton style={s.skeletonCount} />
+        </li>
+      ))}
+    </ul>
   )
 }
 

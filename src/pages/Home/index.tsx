@@ -6,6 +6,7 @@ import { Route } from '@/routes/index'
 import { getGenres, searchTracks, getGenreTracks, type Track } from '@/shared/api/tracks'
 import { LoginModal } from '@/shared/ui/LoginModal'
 import { PlaylistSelectModal } from '@/shared/ui/PlaylistSelectModal'
+import { Skeleton } from '@/shared/ui/Skeleton'
 import { s } from './index.stylex'
 
 const SKELETON_COUNT = 12
@@ -113,16 +114,10 @@ function SkeletonGrid() {
       {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
         <div key={i} {...stylex.props(s.albumItem)}>
           <div {...stylex.props(s.coverWrap)}>
-            <div {...stylex.props(s.skeletonCover)}>
-              <div {...stylex.props(s.skeletonShimmer)} />
-            </div>
+            <Skeleton style={s.skeletonCover} />
           </div>
-          <div {...stylex.props(s.skeletonTitle)}>
-            <div {...stylex.props(s.skeletonShimmer)} />
-          </div>
-          <div {...stylex.props(s.skeletonArtist)}>
-            <div {...stylex.props(s.skeletonShimmer)} />
-          </div>
+          <Skeleton style={s.skeletonTitle} />
+          <Skeleton style={s.skeletonArtist} />
         </div>
       ))}
     </div>
@@ -271,9 +266,7 @@ export function Home() {
           <div {...stylex.props(s.genreScroll)}>
             {genres.length === 0
               ? Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} {...stylex.props(s.skeletonChip)}>
-                    <div {...stylex.props(s.skeletonShimmer)} />
-                  </div>
+                  <Skeleton key={i} style={s.skeletonChip} />
                 ))
               : genres.map(genre => (
                   <button
