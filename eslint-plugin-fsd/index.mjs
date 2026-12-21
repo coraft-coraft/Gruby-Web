@@ -13,6 +13,8 @@ const LAYER_ORDER = {
   app: 5,
 }
 
+const LAYER_NAMES = new Set(Object.keys(LAYER_ORDER))
+
 function parseFsdPath(absolutePath) {
   const rel = path.relative(SRC_ROOT, absolutePath)
   if (rel.startsWith('..')) return null
@@ -44,6 +46,13 @@ function makeRule(check) {
       }
     },
   }
+}
+
+function extractBaseName(filename) {
+  let name = path.basename(filename)
+  name = name.replace(/\.(stylex|test)\.[a-z]+$/, '')
+  name = name.replace(/\.[a-z]+$/, '')
+  return name
 }
 
 export default {
@@ -84,5 +93,70 @@ export default {
         })
       }
     }),
+
+    'no-cross-page-import': makeRule((context, node, cur, imp) => {
+      if (cur.layer === 'pages' && imp.layer === 'pages' && imp.slice && imp.slice !== cur.slice) {
+        context.report({
+          node,
+          message: `[FSD] pages/${cur.slice} cannot import from pages/${imp.slice} (cross-slice).`,
+        })
+      }
+    }),
+
+    'valid-filename': {
+      meta: { type: 'problem', schema: [] },
+      create(context) {
+        return {
+          Program(node) {
+            const filename = context.filename
+            const rel = path.relative(SRC_ROOT, filename)
+            if (rel.startsWith('..')) return
+
+            const parts = rel.split(path.sep)
+            const layer = parts[0]
+            const segment = parts[1]
+            const baseName = extractBaseName(filename)
+
+            const dirs = parts.slice(0, -1)
+            for (let i = 0; i < dirs.length; i++) {
+              const dir = dirs[i]
+              if (LAYER_NAMES.has(dir)) continue
+              if (dirs.slice(0, i).includes('ui')) continue
+              if (!/^[a-z]/.test(dir)) {
+                context.report({
+                  node,
+                  message: `[FSD] 폴더명은 camelCase여야 해요: '${dir}'`,
+                })
+              }
+            }
+
+            if (layer === 'shared') {
+              if (segment === 'ui') {
+                if (baseName !== 'index' && !/^[A-Z]/.test(baseName)) {
+                  context.report({
+                    node,
+                    message: `[FSD] shared/ui 파일명은 PascalCase여야 해요: '${baseName}'`,
+                  })
+                }
+              } else if (segment === 'api' || segment === 'tokens') {
+                if (!/^[a-z]/.test(baseName)) {
+                  context.report({
+                    node,
+                    message: `[FSD] shared/${segment} 파일명은 camelCase여야 해요: '${baseName}'`,
+                  })
+                }
+              }
+            } else if (layer === 'pages') {
+              if (baseName !== 'index') {
+                context.report({
+                  node,
+                  message: `[FSD] pages 내 파일명은 'index'여야 해요: '${baseName}'`,
+                })
+              }
+            }
+          },
+        }
+      },
+    },
   },
 }
