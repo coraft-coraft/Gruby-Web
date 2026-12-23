@@ -30,7 +30,18 @@ export const s = stylex.create({
     flexDirection: 'column',
     gap: '8px',
   },
+  swipeWrapper: {
+    overflow: 'hidden',
+    borderRadius: '12px',
+  },
+  swipeTrack: {
+    display: 'flex',
+    alignItems: 'stretch',
+    willChange: 'transform',
+  },
   card: {
+    flexShrink: 0,
+    width: '100%',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -40,6 +51,23 @@ export const s = stylex.create({
     cursor: 'pointer',
     ':hover': {
       backgroundColor: bgColors.surfaceHigh,
+    },
+  },
+  deleteBtn: {
+    flexShrink: 0,
+    width: '72px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: rubyColors.ruby,
+    color: neutralColors.white,
+    cursor: 'pointer',
+    ':hover': {
+      backgroundColor: rubyColors.rubyDark,
+    },
+    ':disabled': {
+      opacity: 0.5,
+      cursor: 'default',
     },
   },
   cardName: {

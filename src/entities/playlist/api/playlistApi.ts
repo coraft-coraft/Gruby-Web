@@ -36,6 +36,12 @@ export function removeTrackFromPlaylist(playlistId: string, trackId: string): Pr
   })
 }
 
+export function deletePlaylist(playlistId: string): Promise<void> {
+  return apiFetch(`/playlists/${playlistId}`, {
+    method: 'DELETE',
+  })
+}
+
 export function exportPlaylist(playlistId: string, platform: ExportPlatform): Promise<{ url?: string }> {
   return apiFetch(`/export/${platform}`, {
     method: 'POST',

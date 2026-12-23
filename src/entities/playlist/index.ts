@@ -5,5 +5,6 @@ export {
   addTrackToPlaylist,
   updatePlaylist,
   removeTrackFromPlaylist,
+  deletePlaylist,
   exportPlaylist,
 } from './api/playlistApi'
