@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
-import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
+import { useInfiniteQuery } from '@tanstack/react-query'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { digQueries } from '@/entities/dig'
 import { LoginModal } from '@/features/auth'
@@ -23,6 +23,24 @@ type AddedBanner = {
   playlistName: string
 }
 
+function SentinelLoader({ onLoad }: { onLoad: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const onLoadRef = useRef(onLoad)
+  onLoadRef.current = onLoad
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) onLoadRef.current()
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  return <div ref={ref} />
+}
+
 export function DigPage({ trackId, sourceTrack }: DigProps) {
   const navigate = useNavigate()
   const locationState = useRouterState({ select: s => s.location.state }) as unknown as AddedBanner | null
@@ -30,7 +48,9 @@ export function DigPage({ trackId, sourceTrack }: DigProps) {
   const [loginModalOpen, setLoginModalOpen] = useState(false)
   const [playlistModalTrack, setPlaylistModalTrack] = useState<Track | null>(null)
 
-  const { data: similarTracks, isPending, isError } = useQuery(digQueries.similar(trackId))
+  const { data, isPending, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery(digQueries.similar(trackId))
+
+  const tracks = data ? [...new Map(data.pages.flatMap(p => p.items).map(t => [t.id, t])).values()] : []
 
   function handleAddClick(track: Track) {
     if (!hasToken()) {
@@ -94,11 +114,15 @@ export function DigPage({ trackId, sourceTrack }: DigProps) {
           <p {...stylex.props(s.sectionTitle)}>비슷한 곡 추천</p>
           {isPending && <TrackGridSkeleton count={SKELETON_COUNT} />}
           {isError && <p {...stylex.props(s.errorMessage)}>추천 곡을 불러오지 못했어요</p>}
-          {!isPending && !isError && similarTracks?.length === 0 && (
+          {!isPending && !isError && tracks.length === 0 && (
             <p {...stylex.props(s.message)}>비슷한 곡을 찾지 못했어요</p>
           )}
-          {!isPending && !isError && similarTracks && similarTracks.length > 0 && (
-            <TrackGrid tracks={similarTracks} onAddClick={handleAddClick} />
+          {!isPending && !isError && tracks.length > 0 && (
+            <>
+              <TrackGrid tracks={tracks} onAddClick={handleAddClick} />
+              {isFetchingNextPage && <TrackGridSkeleton count={SKELETON_COUNT} />}
+              {hasNextPage && <SentinelLoader onLoad={fetchNextPage} />}
+            </>
           )}
         </div>
       </div>

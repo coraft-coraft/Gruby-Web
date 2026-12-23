@@ -1,12 +1,14 @@
-import { queryOptions } from '@tanstack/react-query'
-import { digSimilarTracks } from '../api/digApi'
+import { infiniteQueryOptions } from '@tanstack/react-query'
+import { digSimilarTracks, type DigPage } from '../api/digApi'
 
 export const digQueries = {
   all: () => ['dig'] as const,
 
   similar: (trackId: string) =>
-    queryOptions({
+    infiniteQueryOptions({
       queryKey: [...digQueries.all(), trackId],
-      queryFn: () => digSimilarTracks(trackId),
+      queryFn: ({ pageParam }) => digSimilarTracks(trackId, pageParam),
+      initialPageParam: 0,
+      getNextPageParam: (lastPage: DigPage) => lastPage.nextOffset ?? undefined,
     }),
 }
