@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useQuery, useInfiniteQuery } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { homeQueries } from '@/entities/home'
+import { playlistQueries, type Playlist } from '@/entities/playlist'
 import { LoginModal } from '@/features/auth'
 import { PlaylistSelectModal } from '@/features/playlist'
 import { hasToken, type Track } from '@/shared/api'
@@ -10,6 +11,27 @@ import { Skeleton, TrackGrid, TrackGridSkeleton } from '@/shared/ui'
 import { s } from './index.stylex'
 
 const SKELETON_COUNT = 12
+
+type PlaylistCarouselProps = {
+  playlists: Playlist[]
+  onNavigate: (id: string) => void
+}
+
+function PlaylistCarousel({ playlists, onNavigate }: PlaylistCarouselProps) {
+  return (
+    <section {...stylex.props(s.carouselSection)}>
+      <span {...stylex.props(s.carouselLabel)}>내 플레이리스트</span>
+      <div {...stylex.props(s.carouselScroll)}>
+        {playlists.map(playlist => (
+          <button key={playlist.id} {...stylex.props(s.carouselCard)} onClick={() => onNavigate(playlist.id)}>
+            <span {...stylex.props(s.carouselCardName)}>{playlist.name}</span>
+            <span {...stylex.props(s.carouselCardCount)}>{playlist.trackCount}곡</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
 
 function SentinelLoader({ onLoad }: { onLoad: () => void }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -74,15 +96,7 @@ function SearchContent({ q, onAddClick }: SearchContentProps) {
         <>
           <TrackGrid tracks={tracks} onAddClick={onAddClick} />
           {isFetchingNextPage && <TrackGridSkeleton count={SKELETON_COUNT} />}
-          {hasNextPage && (
-            <button
-              {...stylex.props(s.loadMore)}
-              onClick={() => fetchNextPage()}
-              disabled={isFetchingNextPage}
-            >
-              {isFetchingNextPage ? '불러오는 중...' : '더보기'}
-            </button>
-          )}
+          {hasNextPage && <SentinelLoader onLoad={fetchNextPage} />}
         </>
       )}
     </>
@@ -95,10 +109,12 @@ export function HomePage() {
 
   const [selectedGenreId, setSelectedGenreId] = useState<string | null>(null)
   const isSearching = q.length > 0
+  const isLoggedIn = hasToken()
   const [loginModalOpen, setLoginModalOpen] = useState(false)
   const [playlistModalTrack, setPlaylistModalTrack] = useState<Track | null>(null)
 
   const { data: genres = [] } = useQuery(homeQueries.genres())
+  const { data: playlists = [] } = useQuery({ ...playlistQueries.list(), enabled: isLoggedIn })
 
   useEffect(() => {
     if (genres.length > 0 && !selectedGenreId) {
@@ -130,6 +146,10 @@ export function HomePage() {
   return (
     <main {...stylex.props(s.main)}>
       <div {...stylex.props(s.inner)}>
+        {!isSearching && playlists.length > 0 && (
+          <PlaylistCarousel playlists={playlists} onNavigate={id => navigate({ to: '/mypage/$playlistId', params: { playlistId: id } })} />
+        )}
+
         {!isSearching && (
           <div {...stylex.props(s.genreScroll)}>
             {genres.length === 0
