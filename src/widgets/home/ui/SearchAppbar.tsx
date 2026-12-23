@@ -4,17 +4,19 @@ import { useNavigate, useSearch, useRouterState } from '@tanstack/react-router'
 import { bgColors, neutralColors, rubyColors } from '@/shared/tokens/colors.stylex'
 import { fontSize, fontWeight } from '@/shared/tokens/typography.stylex'
 import { LoginModal } from '@/features/auth'
-import { hasToken } from '@/shared/api'
+import { hasToken, clearToken } from '@/shared/api'
 
 export function SearchAppbar() {
   const navigate = useNavigate()
   const { q = '' } = useSearch({ strict: false }) as { q?: string }
   const [input, setInput] = useState(q)
   const [loginOpen, setLoginOpen] = useState(false)
+  const [dropdownOpen, setDropdownOpen] = useState(false)
   const isLoggedIn = hasToken()
   const pathname = useRouterState({ select: s => s.location.pathname })
   const isMyPage = pathname.startsWith('/mypage')
   const isMounted = useRef(false)
+  const profileRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!isMounted.current) {
@@ -26,6 +28,23 @@ export function SearchAppbar() {
     }, 350)
     return () => clearTimeout(timer)
   }, [input, navigate])
+
+  useEffect(() => {
+    if (!dropdownOpen) return
+    function handleOutsideClick(e: MouseEvent) {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick)
+    return () => document.removeEventListener('mousedown', handleOutsideClick)
+  }, [dropdownOpen])
+
+  function handleLogout() {
+    clearToken()
+    setDropdownOpen(false)
+    navigate({ to: '/', search: { q: '' } })
+  }
 
   if (isMyPage) return null
 
@@ -47,9 +66,24 @@ export function SearchAppbar() {
             />
           </div>
           {isLoggedIn ? (
-            <button {...stylex.props(s.profileButton)} onClick={() => navigate({ to: '/mypage' })}>
-              <ProfileIcon />
-            </button>
+            <div {...stylex.props(s.profileWrap)} ref={profileRef}>
+              <button {...stylex.props(s.profileButton)} onClick={() => setDropdownOpen(prev => !prev)}>
+                <ProfileIcon />
+              </button>
+              {dropdownOpen && (
+                <div {...stylex.props(s.dropdown)}>
+                  <button
+                    {...stylex.props(s.dropdownItem)}
+                    onClick={() => { setDropdownOpen(false); navigate({ to: '/mypage' }) }}
+                  >
+                    내 플레이리스트
+                  </button>
+                  <button {...stylex.props(s.dropdownItem, s.dropdownItemLogout)} onClick={handleLogout}>
+                    로그아웃
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <button {...stylex.props(s.loginButton)} onClick={() => setLoginOpen(true)}>로그인</button>
           )}
@@ -143,8 +177,11 @@ const s = stylex.create({
     fontSize: fontSize.body,
     fontWeight: fontWeight.semiBold,
   },
-  profileButton: {
+  profileWrap: {
     flexShrink: 0,
+    position: 'relative',
+  },
+  profileButton: {
     width: '36px',
     height: '36px',
     borderRadius: '50%',
@@ -156,5 +193,32 @@ const s = stylex.create({
     ':hover': {
       backgroundColor: bgColors.surfaceHigh,
     },
+  },
+  dropdown: {
+    position: 'absolute',
+    top: 'calc(100% + 8px)',
+    right: 0,
+    minWidth: '148px',
+    backgroundColor: bgColors.surface,
+    borderRadius: '10px',
+    overflow: 'hidden',
+    boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
+    zIndex: 20,
+  },
+  dropdownItem: {
+    display: 'block',
+    width: '100%',
+    padding: '12px 16px',
+    textAlign: 'left',
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.regular,
+    color: neutralColors.white,
+    cursor: 'pointer',
+    ':hover': {
+      backgroundColor: bgColors.surfaceHigh,
+    },
+  },
+  dropdownItemLogout: {
+    color: rubyColors.ruby,
   },
 })

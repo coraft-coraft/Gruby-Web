@@ -119,6 +119,20 @@ export const s = stylex.create({
     alignItems: 'center',
     gap: '8px',
   },
+  logoutBtn: {
+    alignSelf: 'center',
+    marginBlockStart: 'auto',
+    paddingBlock: '8px',
+    paddingInline: '16px',
+    borderRadius: '6px',
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.regular,
+    color: neutralColors.gray400,
+    cursor: 'pointer',
+    ':hover': {
+      color: rubyColors.ruby,
+    },
+  },
   skeletonCard: {
     display: 'flex',
     alignItems: 'center',

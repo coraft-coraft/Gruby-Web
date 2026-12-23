@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { createPlaylist, playlistQueries } from '@/entities/playlist'
 import { ChevronLeftIcon, PageAppbar, Skeleton } from '@/shared/ui'
+import { clearToken } from '@/shared/api'
 import { s } from './index.stylex'
 
 export function PlaylistListPage() {
@@ -37,6 +38,11 @@ export function PlaylistListPage() {
     setNewName('')
     setShowForm(false)
     setFormError(null)
+  }
+
+  function handleLogout() {
+    clearToken()
+    navigate({ to: '/', search: { q: '' } })
   }
 
   return (
@@ -108,6 +114,8 @@ export function PlaylistListPage() {
             </div>
           </div>
         )}
+
+        <button {...stylex.props(s.logoutBtn)} onClick={handleLogout}>로그아웃</button>
       </div>
     </>
   )
